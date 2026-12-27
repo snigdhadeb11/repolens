@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RepoLens · GitHub code explorer by Snigdha Deb</title><meta name="author" content="Snigdha Deb"><meta name="description" content="Explore public GitHub projects, follow local imports and ask questions with line-linked evidence."><link rel="stylesheet" href="style.css">
+</head><body>
+<nav><div class="wrap row"><a href="./" class="brand"><svg viewBox="0 0 40 40" width="37" height="37"><rect width="40" height="40" rx="11" fill="#173e35"/><g fill="none" stroke="#c8fb83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="10"/><path d="m24 24 8 8M14 14l-3 3 3 3m6-6 3 3-3 3"/></g></svg>RepoLens</a>
+<div class="row"><button id="help">How it works</button><a href="https://github.com/snigdhadeb11/repolens" class="outline">Source code</a></div></div></nav>
+<main class="wrap">
+<section class="hero"><div><span class="eyebrow">GitHub repository agent</span><h1>Find your way through<br><em>unfamiliar code.</em></h1><p>Ask a question. Follow the files. Check the answer at the exact lines that informed it.</p></div>
+<svg class="map" viewBox="0 0 380 220" aria-hidden="true">
+<defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.1" fill="#bacac2"/></pattern>
+<g id="sheet" stroke="#183e35" stroke-width="2.5" stroke-linejoin="round"><path d="M-90 0v10l90 49 90-49V0" fill="#25463e"/><path d="M-90 0 0-49 90 0 0 49Z"/></g></defs>
+<rect width="380" height="220" fill="url(#d)"/><path d="M12 166h35v-56h70m140 0h61V42h45m-55 68v62h48M55 67h54V20" stroke="#597a70" stroke-dasharray="4 4" fill="none" stroke-width="2"/>
+<g fill="#c7f98c" stroke="#173e35" stroke-width="2.5"><circle cx="15" cy="166" r="7"/><circle cx="55" cy="67" r="7"/><circle cx="359" cy="42" r="7"/><circle cx="355" cy="172" r="7"/></g>
+<use href="#sheet" x="183" y="150" fill="#a9c7fb"/><use href="#sheet" x="183" y="108" fill="#fff"/><use href="#sheet" x="183" y="66" fill="#c8fb83"/>
+<path d="M167 55l-22 11 22 10m32-21 22 11-22 10m-10-25-13 30" fill="none" stroke="#173e35" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg></section>
+<form id="request">
+<div class="row top"><label for="repo">Public repository</label><button type="button" class="link" id="sample">Try OfferLens example</button></div>
+<div class="inputbox"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 3h14v18H6a3 3 0 010-6h14M3 18V6a3 3 0 013-3m2 4h8m-8 4h5"/></svg><input required id="repo" maxlength="200" autocomplete="off" spellcheck="false" placeholder="github.com/owner/repository or owner/repository"></div>
+<div class="row top"><label for="question">What do you want to understand?</label></div>
+<textarea id="question" rows="2" maxlength="480" placeholder="How does this project work? Where should I start reading?"></textarea>
+<div class="chips"><button type="button">Architecture</button><button type="button">Run locally</button><button type="button">Test coverage</button><button type="button">Improvements</button></div>
+<div class="controls row"><div><label for="ai" class="toggle"><input type="checkbox" id="ai"> Use local Qwen AI</label><small id="modelInfo">Optional · ~512 MB model download on first use</small></div><button class="primary" id="run"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Explore repo</button><button id="cancel" type="button" hidden>Stop</button></div>
+<div id="model" role="status"></div>
+</form>
+<div class="under">Read-only · No sign-in or API key · Questions stay in this tab</div>
+<div id="problem" role="alert" hidden></div>
+<section id="workspace" hidden>
+<div class="row title"><h2 id="project">Exploring…</h2><button id="save" class="outline" disabled>Export notes</button></div>
+<div id="meta"></div>
+<div class="layout"><div>
+<article class="panel" id="report"><h2 id="reportTitle">Opening repository…</h2><div id="body"></div><div id="generative" hidden><h3>Qwen explanation</h3><p id="prose"></p><small>Model generated · Check the excerpts below before relying on it.</small></div></article>
+<section id="evidence"></section></div>
+<aside><div class="panel"><h3>Agent activity</h3><ol id="log"></ol></div><div class="panel" id="follow" hidden><h3>Ask a follow-up</h3><form id="next"><textarea id="ask" rows="3" required maxlength="480" placeholder="Which file handles this?"></textarea><button class="outline">Ask RepoLens</button></form><div id="history"></div></div></aside>
+</div></section>
+<footer class="row"><span>Built by <b>Snigdha Deb</b></span><a href="https://snigdhadeb11.github.io/product-portfolio/repolens.html">Project case study</a></footer>
+</main>
+<dialog><h2>How RepoLens works</h2><p>Paste a public GitHub repository root or launch the bundled OfferLens snapshot. Quick mode classifies your question, ranks paths, follows imports and shows evidence using local code analysis.</p>
+<p>Enable local Qwen to let a language model select an additional source when available and generate an explanation. The browser downloads Transformers.js and WebAssembly from jsDelivr and model files from Hugging Face. Use a laptop with memory and bandwidth to spare. Model answers can be wrong.</p>
+<p>Only GitHub receives live repository and file requests. RepoLens reads up to six text files per question. It never runs downloaded code. A missing result may be outside this sample. Public GitHub requests are rate limited.</p>
+<p>Follow-ups reuse the last question and source paths. Export saves Markdown with links. Reload to clear the session. Your browser may retain model assets.</p><button id="close" class="primary">Got it</button></dialog>
+<script type="module" src="app.mjs"></script></body></html>
