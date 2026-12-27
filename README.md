@@ -29,6 +29,4 @@ Quick mode uses the classifier, static analysis and evidence extraction. It does
 
 ## Development
 
-Serve from a static HTTP server, for example python3 -m http.server 8000. Open http://localhost:8000. Run node test.mjs with Node.js 22 or later. There is no build step. GitHub Pages publishes the repository root.
-
 The OfferLens example is a snapshot of [Snigdha Deb’s public project](https://github.com/snigdhadeb11/offerlens/tree/a404432bb8c2003363156c7d62aebeb45dd0b462). It never substitutes for a failed live request.
