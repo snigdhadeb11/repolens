@@ -1,9 +1,9 @@
 // Labels are examples of tasks, not prewritten repository answers.
 export const intents={
- tour:['give me an overview of the architecture','explain this codebase to a new contributor','what does this repo do and how is it structured','where should i start reading the main entry point','walk me through the app and tech stack'],
- setup:['how do i install run build and deploy locally','what dependencies packages and scripts are needed','getting started setup quickstart commands','how can i start the development server'],
+ tour:['describe the purpose and main features','give me an overview of the architecture','explain this codebase to a new contributor','what does this repo do and how is it structured','where should i start reading the main entry point','walk me through the app and tech stack'],
+ setup:['how can i use this','how do i install run build and deploy locally','what dependencies packages and scripts are needed','getting started setup quickstart commands','how can i start the development server'],
  tests:['how do i test the project and what is covered','find unit tests assertions fixtures and spec files','which edge cases have test coverage','test suite regression checks'],
- improve:['suggest useful improvements and refactoring ideas','how can i improve maintainability and code quality','what should i change first and why','review this project and recommend fixes','improvements to documentation and testing'],
+ improve:['how could i make this better','suggest useful improvements and refactoring ideas','how can i improve maintainability and code quality','what should i change first and why','review this project and recommend fixes','improvements to documentation and testing'],
  trace:['how does this function work','find the implementation of a feature','trace the data flow through the code','where is the logic calculated and stored','show me the source for this behaviour','how does the app calculate a balance','find a specific calculation or symbol']
 }
 export const base=p=>p.split('/').pop()
@@ -35,7 +35,7 @@ function fit(){
  return q=>{
  const terms=tokens(q)
  const scores=centroids.map(({label,v,norm})=>[label,terms.reduce((n,w)=>n+weight(w)*(v.get(w)||0),0)/norm]).sort((a,b)=>b[1]-a[1])
- return scores[0][1]?scores[0][0]:'trace'
+ return !terms.length?'tour':scores[0][1]?scores[0][0]:'trace'
  }
 }
 export const classify=fit()
@@ -88,11 +88,23 @@ export function excerpt(path,body,q,task){
  if(!line.trim())continue
  const words=tokens(line)
  let points=words.filter(w=>terms.includes(w)).length*4+(patterns[task].test(line)?2:0)
- if(line.length>280)points-=1
+ if(line.length>280)points-=6
+ if(task==='trace'&&points>=4&&source(path)&&!test(path)){
+  if(/\w+\s*[:=]\s*[\w.]+\s*[-+*/]\s*[\w.]+/.test(line))points+=9
+  if(/(^|\s)(function|def|fn|func|class)\s+|=>|return\s/.test(line))points+=9
+  else if(/[^=!<>]=[^=>]/.test(line))points+=3
+ }
+ if(task==='tests'&&test(path))points+=8
+ if(task==='setup'&&(doc(path)||config(path)))points+=5
+ if(task==='tour'&&/^# /.test(line))points+=5
  if(lower.includes(base(path).toLowerCase()))points+=2
  if(points>best){best=points;index=i}
  }
- const start=Math.max(0,index-2),end=Math.min(lines.length,index+6)
+ let start=Math.max(0,index-2)
+ if(task==='trace'&&source(path)){
+ for(let i=index;i>=Math.max(0,index-7);i--)if(/^\s*(?:export\s+)?(?:async\s+)?(?:function|def|fn|func|class)\s+/.test(lines[i])){start=i;break}
+ }
+ const end=Math.min(lines.length,index+7)
  const snippet=lines.slice(start,end).map(l=>l.slice(0,240)).join('\n')
  const symbols=[...body.matchAll(/(?:function\s+|(?:async\s+)?def\s+|class\s+|fn\s+|func\s+|(?:const|let)\s+)([\w$]{2,60})/g)].slice(0,6).map(m=>m[1])
  return {path,start:start+1,end,snippet,line:index+1,best,symbols,lines:lines.length}
@@ -102,7 +114,7 @@ export const cite=(repo,rev,x)=>'https://github.com/'+repo+'/blob/'+rev+'/'+path
 export function recommendations(paths,files){
  const list=[]
  const largest=files.filter(x=>source(x.path)&&!test(x.path)).sort((a,b)=>b.lines-a.lines)[0]
- if(!paths.some(doc))list.push('Add a root README with one working example. No standard README or contributor guide was found in the indexed paths.')
+ if(!paths.some(p=>/^readme(\.|$)/i.test(p)))list.push('Add a root README with one working example. No root README was found in the indexed paths.')
  if(!paths.some(test))list.push('Add a regression test for '+(largest?.symbols[0]||largest?.path||'the main workflow')+'. No conventional test path appeared in the index. Inline tests may still exist.')
  const todo=files.find(x=>/\b(TODO|FIXME)\b/i.test(x.snippet))
  if(todo)list.push('Review the unfinished work marked in '+todo.path+' near line '+todo.line+' and turn it into a testable issue.')
@@ -142,7 +154,49 @@ export async function investigate({paths,read,q,prior=[],log=()=>{},choose,signa
  await inspect(p,link?'Follow import':'Search')
  }
  if(!files.length)throw Error('No source could be read. Check GitHub availability or try the bundled example.')
- files.sort((a,b)=>b.best-a.best)
+ const score=x=>x.best+(task==='trace'&&x.best>=4&&equations(x).length?9:0)+(task==='tour'&&source(x.path)?5:0)
+ files.sort((a,b)=>score(b)-score(a))
  log('Review',files.length+' excerpts · '+edges.length+' local links')
  return {task,files,edges,errors,tips:recommendations(paths,files)}
+}
+
+// Render only simple arithmetic found verbatim in the selected source.
+// Expressions are parsed as text, never evaluated.
+export function equations(f){
+ if(!source(f.path)||test(f.path))return []
+ const results=[]
+ const atom='(?:[a-zA-Z_$][\\w.$]*|\\d+(?:\\.\\d+)?)'
+ const rule=new RegExp('(?:^|[,{;]\\s*)(?:(?:let|const|var)\\s+)?([a-zA-Z_$][\\w.$]*)\\s*(?:=|:)\\s*('+atom+'(?:\\s*[-+*/]\\s*'+atom+')+)(?=\\s*[,};]|\\s*$)','g')
+ f.snippet.split('\n').forEach((raw,index)=>{
+ const s=raw.trim()
+ if(/^(?:#|\/\/|\*)/.test(s))return
+ for(const m of s.matchAll(rule)){
+ const expression=m[2].replace(/([+*\/-])/g,' $1 ').replace(/\s+/g,' ')
+ if(!/[a-zA-Z]/.test(expression)||expression.includes('/ /'))continue
+ results.push({key:m[1],expression,line:f.start+index})
+ }
+ })
+ return results
+}
+export function describe(f,edges){
+ const items=[]
+ const math=equations(f)
+ const inputs=edges.filter(([a])=>a===f.path).map(e=>e[1])
+ if(inputs.length)items.push('References '+inputs.slice(0,4).join(', ')+'.')
+ const lines=f.snippet.split('\n')
+ const fn=lines.find(l=>/^\s*(?:export\s+)?(?:async\s+)?(?:def|fn|function|func|class)\s+/.test(l))
+ if(fn)items.push('Declaration · '+fn.trim().split('{')[0].slice(0,140))
+ if(math.length){
+ for(const m of math.slice(-4))items.push('L'+m.line+' · '+m.key+' = '+m.expression)
+ }else if(test(f.path)){
+ const checks=lines.filter(l=>/assert|\bexpect\(|\btest\(|\bit\(/.test(l))
+ if(checks.length)items.push('Test excerpt · '+checks[0].trim().slice(0,160))
+ }else if(doc(f.path)||/\.md$/i.test(f.path)){
+ const sentence=lines.find(l=>/^[a-zA-Z]/.test(l)&&l.length>30)
+ if(sentence)items.push(sentence.slice(0,240))
+ }else{
+ const focus=lines[f.line-f.start]?.trim()
+ if(focus&&!fn?.includes(focus))items.push('L'+f.line+' · '+focus.slice(0,170))
+ }
+ return items.join('\n')||'Start at line '+f.line+' in the linked excerpt.'
 }

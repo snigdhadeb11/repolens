@@ -20,3 +20,15 @@ let calls=[]
 const r2=await investigate({...args,choose:async()=>'/etc/passwd',read:async p=>{calls.push(p);if(calls.length===1)throw Error('test unavailable');return files[p]}})
 assert(!calls.includes('/etc/passwd'));assert.equal(r2.errors.length,1);assert(calls.length<=9)
 console.log('Passed: repo parsing, path filters, import following, task routing, line references, read limits, selection bounds and file recovery.')
+const formula=await investigate({...args,q:'Where is the first year balance calculated?'})
+assert(formula.files.slice(0,3).some(x=>x.path==='model.js'&&x.snippet.includes('later+x.joining-x.move')))
+assert.equal(classify('What does this project do?'),'tour')
+const decision=[]
+await investigate({...args,choose:async options=>options.at(-1),log:(event,value)=>decision.push([event,value])})
+assert(decision.some(([event])=>event==='AI selection'))
+console.log('Passed: formula in top three, overview routing and validated read action.')
+import {describe} from './engine.mjs'
+assert.equal(formula.files[0].path,'model.js')
+assert.equal(formula.files[0].line,9)
+assert.match(describe(formula.files[0],[]),/function calculate/)
+assert.match(describe(formula.files[0],[]),/first = later \+ x.joining - x.move/)

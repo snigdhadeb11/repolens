@@ -17,12 +17,21 @@ async function load(){
  })()
  await loading
 }
-self.onmessage=async({data:{id,action,system,prompt}})=>{
+self.onmessage=async({data:{id,action,system,prompt,count}})=>{
  try{
  await load()
  if(action==='load'){send({id,result:'ready'});return}
+ if(!Number.isInteger(count)||count<1||count>8)throw Error('Invalid action list.')
+ const ids=Array.from({length:count},(_,i)=>model.tokenizer.encode(String(i+1),{add_special_tokens:false})[0])
+ const restrict=(_,scores)=>{
+  const selected=ids.map(i=>scores.data[i])
+  if(!selected.every(Number.isFinite))throw Error('Model returned invalid scores.')
+  scores.data.fill(-Infinity)
+  ids.forEach((i,n)=>scores.data[i]=selected[n])
+  return scores
+ }
  const output=await model([{role:'system',content:system},{role:'user',content:prompt}],{
- do_sample:false,max_new_tokens:action==='pick'?6:175,repetition_penalty:1.09,return_full_text:false
+ do_sample:false,max_new_tokens:1,logits_processor:[restrict],return_full_text:false
  })
  let reply=output[0].generated_text
  if(Array.isArray(reply))reply=reply.at(-1).content
