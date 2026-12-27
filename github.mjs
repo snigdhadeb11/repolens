@@ -1,4 +1,4 @@
-import {allowed,pathURL} from './engine.mjs'
+import {allowed,pathURL} from './engine.mjs?v=3'
 async function fetchWithLimit(url,signal,limit){
  const timeout=AbortSignal.timeout(20000)
  const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([timeout,signal])})

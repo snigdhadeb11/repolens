@@ -1,5 +1,5 @@
-import {parseRepo,investigate,cite,doc,test,source,config,base,equations,describe} from './engine.mjs'
-import {openRepo} from './github.mjs'
+import {parseRepo,investigate,cite,doc,test,source,config,base,equations,describe} from './engine.mjs?v=3'
+import {openRepo} from './github.mjs?v=3'
 const $=id=>document.getElementById(id)
 function el(tag,text,cls){const x=document.createElement(tag);x.textContent=text;if(cls)x.className=cls;return x}
 const prompts=['Explain the architecture and entry points.','How do I run this project locally?','What do the tests cover?','Suggest specific maintainability improvements.']
@@ -15,7 +15,7 @@ function terminate(){
 }
 function inference(action,system='',prompt='',count=0){
  if(!worker){
- worker=new Worker(new URL('./agent.worker.mjs',import.meta.url),{type:'module'})
+ worker=new Worker(new URL('./agent.worker.mjs?v=3',import.meta.url),{type:'module'})
  worker.onmessage=({data})=>{
  if(data.step){$('model').textContent=data.step;$('reportTitle').textContent=data.step;return}
  if(!pending||data.id!==pending.id)return

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RepoLens · GitHub code explorer by Snigdha Deb</title><meta name="author" content="Snigdha Deb"><meta name="description" content="Explore public GitHub projects, follow local imports and ask questions with line-linked evidence."><link rel="stylesheet" href="style.css">
+<title>RepoLens · GitHub code explorer by Snigdha Deb</title><meta name="author" content="Snigdha Deb"><meta name="description" content="Explore public GitHub projects, follow local imports and ask questions with line-linked evidence."><link rel="stylesheet" href="style.css?v=3">
 </head><body>
 <nav><div class="wrap row"><a href="./" class="brand"><svg viewBox="0 0 40 40" width="37" height="37"><rect width="40" height="40" rx="11" fill="#173e35"/><g fill="none" stroke="#c8fb83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="10"/><path d="m24 24 8 8M14 14l-3 3 3 3m6-6 3 3-3 3"/></g></svg>RepoLens</a>
 <div class="row"><button id="help">How it works</button><a href="https://github.com/snigdhadeb11/repolens" class="outline">Source code</a></div></div></nav>
@@ -18,7 +18,7 @@
 <div class="row top"><label for="question">What do you want to understand?</label></div>
 <textarea id="question" rows="2" maxlength="480" placeholder="How does this project work? Where should I start reading?"></textarea>
 <div class="chips"><button type="button">Architecture</button><button type="button">Run locally</button><button type="button">Test coverage</button><button type="button">Improvements</button></div>
-<div class="controls row"><div><label for="ai" class="toggle"><input type="checkbox" id="ai"> Use local Qwen AI</label><small id="modelInfo">Optional · ~512 MB model download on first use</small></div><button class="primary" id="run"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Explore repo</button><button id="cancel" type="button" hidden>Stop</button></div>
+<div class="controls row"><div><label for="ai" class="toggle"><input type="checkbox" id="ai"> Use local Qwen AI</label><small id="modelInfo">Optional · ~512 MB download unless cached</small></div><button class="primary" id="run"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>Explore repo</button><button id="cancel" type="button" hidden>Stop</button></div>
 <div id="model" role="status"></div>
 </form>
 <div class="under">Read-only · No sign-in or API key · Questions stay in this tab</div>
@@ -37,4 +37,4 @@
 <p>Enable local Qwen to let a language model choose a file to read when available and select evidence for your question. The browser downloads Transformers.js and WebAssembly from jsDelivr and model files from Hugging Face. Use a laptop with memory and bandwidth to spare. The model can choose an irrelevant passage. Source summaries are extracted from code.</p>
 <p>Only GitHub receives live repository and file requests. RepoLens reads up to six text files per question. It never runs downloaded code. A missing result may be outside this sample. Public GitHub requests are rate limited.</p>
 <p>Follow-ups reuse the last question and source paths. Export saves Markdown with links. Reload to clear the session. Your browser may retain model assets.</p><button id="close" class="primary">Got it</button></dialog>
-<script type="module" src="app.mjs"></script></body></html>
+<script type="module" src="app.mjs?v=3"></script></body></html>
